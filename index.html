@@ -1,7 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-  <base target="_top">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Club — Join & Get 10% OFF</title>
   <style>
     :root {
       --bg-1: #fdf8f3;
@@ -10,8 +12,12 @@
       --accent-dark: #4e342e;
       --text: #2b211b;
       --muted: #6e5d53;
+      --card: rgba(255, 255, 255, 0.88);
+      --border: rgba(111, 78, 55, 0.14);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
     body {
       min-height: 100vh;
       display: flex;
@@ -21,16 +27,19 @@
       background: radial-gradient(circle at top right, var(--bg-2), var(--bg-1) 60%);
       color: var(--text);
     }
+
     .card {
       width: 100%;
       max-width: 410px;
-      background: rgba(255, 255, 255, 0.9);
+      background: var(--card);
       backdrop-filter: blur(16px);
-      border: 1px solid rgba(111, 78, 55, 0.14);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
       border-radius: 24px;
       padding: 28px 24px;
       box-shadow: 0 20px 50px rgba(78, 52, 46, 0.08);
     }
+
     .badge {
       display: inline-block;
       background: #fff3e6;
@@ -40,30 +49,42 @@
       padding: 6px 12px;
       border-radius: 999px;
       margin-bottom: 12px;
+      letter-spacing: 0.3px;
     }
+
     h1 { font-size: 24px; line-height: 1.25; margin-bottom: 8px; }
-    .subtitle { font-size: 14px; color: var(--muted); line-height: 1.5; margin-bottom: 20px; }
+    .subtitle { font-size: 14px; color: var(--muted); line-height: 1.5; margin-bottom: 22px; }
+
     .offer-box {
       background: linear-gradient(135deg, #6f4e37, #4e342e);
       color: #fff;
       padding: 14px 16px;
       border-radius: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
       font-size: 13.5px;
       line-height: 1.45;
     }
     .offer-box strong { font-size: 15px; display: block; margin-bottom: 2px; }
-    .field { margin-bottom: 15px; }
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+
+    .field { margin-bottom: 16px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--text); }
+
     input {
       width: 100%;
       padding: 13px 14px;
       border-radius: 12px;
-      border: 1.5px solid rgba(111, 78, 55, 0.2);
+      border: 1.5px solid var(--border);
+      background: #fff;
       font-size: 15px;
+      color: var(--text);
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input:focus { border-color: var(--accent); }
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(111, 78, 55, 0.1);
+    }
+
     button {
       width: 100%;
       padding: 14px;
@@ -74,128 +95,125 @@
       font-size: 15.5px;
       font-weight: 600;
       cursor: pointer;
+      transition: transform 0.15s, background 0.2s;
       margin-top: 6px;
     }
     button:hover { background: var(--accent-dark); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .status { margin-top: 14px; font-size: 13.5px; text-align: center; padding: 10px; border-radius: 12px; display: none; }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .status {
+      margin-top: 14px;
+      font-size: 13.5px;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 12px;
+      display: none;
+    }
     .status.error { display: block; background: #fdecea; color: #b71c1c; }
     .status.info { display: block; background: #fff8e1; color: #8d6e00; }
-    .center { text-align: center; }
-    .qr-box {
-      background: #fff;
-      padding: 18px;
-      border-radius: 20px;
-      border: 2px dashed rgba(111, 78, 55, 0.3);
-      margin: 18px auto;
-      display: inline-block;
-    }
-    .qr-box img { width: 220px; height: 220px; display: block; }
-    @media print {
-      body { background: #fff; }
-      .no-print { display: none !important; }
-      .card { box-shadow: none; border: 2px solid #6f4e37; }
-    }
+
+    .success-view { display: none; text-align: center; padding: 16px 4px; }
+    .success-icon { font-size: 48px; margin-bottom: 12px; }
+    .success-view h2 { font-size: 22px; margin-bottom: 8px; }
+    .success-view p { font-size: 14px; color: var(--muted); line-height: 1.5; }
   </style>
 </head>
 <body>
   <div class="card">
-    <? if (mode === 'qr') { ?>
-      <!-- QR STANDEE VIEW -->
-      <div class="center">
-        <div class="badge">☕ <?= cafeName ?></div>
-        <h1>Scan & Get 10% OFF!</h1>
-        <p class="subtitle">Apne birthday par friends aur family ke saath flat 10% discount paane ke liye QR scan karein.</p>
-        <div class="qr-box">
-          <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=<?= encodeURIComponent(webAppUrl) ?>" alt="Cafe Birthday QR Code" />
-        </div>
-        <p class="subtitle" style="margin-bottom: 14px;">🎉 Birthday Club — 10 Sec Registration</p>
-        <button class="no-print" onclick="window.print()">🖨️ Print QR Standee</button>
-      </div>
-    <? } else { ?>
-      <!-- CUSTOMER FORM VIEW -->
-      <div id="formView">
-        <div class="badge">☕ <?= cafeName ?></div>
-        <h1>Special Birthday Treat!</h1>
-        <p class="subtitle">Details bharein aur apne birthday par special discount unlock karein.</p>
+    <div id="formView">
+      <div class="badge" id="cafeBadge">☕ Birthday Club</div>
+      <h1>Special Birthday Treat!</h1>
+      <p class="subtitle">Bas apni details bharein aur apne birthday par special discount unlock karein.</p>
 
-        <div class="offer-box">
-          <strong>🎉 Flat 10% OFF on Your Birthday</strong>
-          Friends aur family ke saath celebrate karein — birthday par aapko special message milega.
+      <div class="offer-box">
+        <strong>🎉 Flat 10% OFF on Your Birthday</strong>
+        Friends aur family ke saath celebrate karein — hum aapko birthday par special invite bhejenge.
+      </div>
+
+      <form id="clubForm">
+        <div class="field">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" placeholder="Jaise: Rahul Sharma" required />
         </div>
 
-        <form id="clubForm">
-          <div class="field">
-            <label for="name">Full Name</label>
-            <input type="text" id="name" placeholder="Jaise: Rahul Sharma" required />
-          </div>
-          <div class="field">
-            <label for="phone">Mobile Number</label>
-            <input type="tel" id="phone" inputmode="numeric" maxlength="10" placeholder="10-digit number" required />
-          </div>
-          <div class="field">
-            <label for="dob">Date of Birth</label>
-            <input type="date" id="dob" required />
-          </div>
-          <button type="submit" id="submitBtn">Claim Birthday Offer</button>
-          <div id="statusMsg" class="status"></div>
-        </form>
-      </div>
+        <div class="field">
+          <label for="phone">Mobile Number</label>
+          <input type="tel" id="phone" inputmode="numeric" maxlength="10" pattern="[0-9]{10}" placeholder="10-digit number" required />
+        </div>
 
-      <div id="successView" class="center" style="display:none; padding: 16px 4px;">
-        <div style="font-size:48px; margin-bottom:10px;">🎂</div>
-        <h2>You're on the list!</h2>
-        <p class="subtitle" style="margin-top:8px;">Thank you! Aapke birthday par hum aapko 10% discount ka special message bhejenge.</p>
-      </div>
+        <div class="field">
+          <label for="dob">Date of Birth</label>
+          <input type="date" id="dob" required />
+        </div>
 
-      <script>
-        const form = document.getElementById("clubForm");
-        const btn = document.getElementById("submitBtn");
-        const statusMsg = document.getElementById("statusMsg");
+        <button type="submit" id="submitBtn">Claim Birthday Offer</button>
+        <div id="statusMsg" class="status"></div>
+      </form>
+    </div>
 
-        form.addEventListener("submit", function(e) {
-          e.preventDefault();
-          statusMsg.className = "status";
-          statusMsg.textContent = "";
-
-          const name = document.getElementById("name").value.trim();
-          const phone = document.getElementById("phone").value.replace(/\D/g, "");
-          const dob = document.getElementById("dob").value;
-
-          if (phone.length !== 10) {
-            statusMsg.className = "status error";
-            statusMsg.textContent = "Please sahi 10-digit mobile number daalein.";
-            return;
-          }
-
-          btn.disabled = true;
-          btn.textContent = "Saving...";
-
-          google.script.run
-            .withSuccessHandler(function(res) {
-              btn.disabled = false;
-              btn.textContent = "Claim Birthday Offer";
-              if (res.status === "success") {
-                document.getElementById("formView").style.display = "none";
-                document.getElementById("successView").style.display = "block";
-              } else if (res.status === "exists") {
-                statusMsg.className = "status info";
-                statusMsg.textContent = res.message;
-              } else {
-                statusMsg.className = "status error";
-                statusMsg.textContent = res.message;
-              }
-            })
-            .withFailureHandler(function(err) {
-              btn.disabled = false;
-              btn.textContent = "Claim Birthday Offer";
-              statusMsg.className = "status error";
-              statusMsg.textContent = "Error: " + err.message;
-            })
-            .saveCustomer({ name: name, phone: phone, dob: dob });
-        });
-      </script>
-    <? } ?>
+    <div id="successView" class="success-view">
+      <div class="success-icon">🎂</div>
+      <h2>You're on the list!</h2>
+      <p id="successText">Thank you! Aapke birthday par hum aapko 10% discount ka special message bhejenge.</p>
+    </div>
   </div>
+
+  <script>
+    // ================= CONFIG =================
+    const CAFE_NAME = "Aapka Cafe Name"; // Yahan apne cafe ka naam badal lein
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxlqRIubaD0r169TbL1SJc-YfJoLml228jiN2_ruKTxfGycVXqvkJq9GNTsJ8qlobOxjQ/exec";
+    // ==========================================
+
+    document.getElementById("cafeBadge").textContent = "☕ " + CAFE_NAME;
+
+    const form = document.getElementById("clubForm");
+    const btn = document.getElementById("submitBtn");
+    const statusMsg = document.getElementById("statusMsg");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusMsg.className = "status";
+      statusMsg.textContent = "";
+
+      const name = document.getElementById("name").value.trim();
+      const phone = document.getElementById("phone").value.replace(/\D/g, "");
+      const dob = document.getElementById("dob").value;
+
+      if (phone.length !== 10) {
+        statusMsg.className = "status error";
+        statusMsg.textContent = "Please sahi 10-digit mobile number daalein.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify({ name, phone, dob })
+        });
+        const data = await res.json();
+
+        if (data.status === "success") {
+          document.getElementById("formView").style.display = "none";
+          document.getElementById("successView").style.display = "block";
+        } else if (data.status === "exists") {
+          statusMsg.className = "status info";
+          statusMsg.textContent = data.message;
+        } else {
+          statusMsg.className = "status error";
+          statusMsg.textContent = data.message || "Kuch galat ho gaya, dubara try karein.";
+        }
+      } catch (err) {
+        statusMsg.className = "status error";
+        statusMsg.textContent = "Network error. Please check karein ki Apps Script me doPost() deployed hai.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Claim Birthday Offer";
+      }
+    });
+  </script>
 </body>
 </html>
